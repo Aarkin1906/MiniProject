@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMART PARK PRO - Automated Parking with ANPR & Navigation</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #667eea;
+        --primary-dark: #764ba2;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --info: #3b82f6;
+        --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --bg-glass: rgba(255, 255, 255, 0.1);
+        --bg-glass-dark: rgba(0, 0, 0, 0.1);
+        --text-primary: #1f2937;
+        --text-light: #6b7280;
+        --border-radius: 20px;
+        --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg-primary);
+        min-height: 100vh;
+        color: var(--text-primary);
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .page {
+        display: none;
+        animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+        position: relative;
+      }
+
+      .header h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        background: linear-gradient(135deg, #fff, #e2e8f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        font-weight: 300;
+      }
+
+      .progress-container {
+        background: var(--bg-glass);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        height: 12px;
+        border-radius: 6px;
+        margin: 30px auto;
+        max-width: 600px;
+        overflow: hidden;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-fill {
+        background: linear-gradient(90deg, var(--success), #06d6a0);
+        height: 100%;
+        width: 0%;
+        transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        border-radius: 6px;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: var(--border-radius);
+        padding: 40px;
+        box-shadow: var(--shadow);
+        margin-bottom: 30px;
+      }
+
+      .btn {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        margin: 8px;
+        text-transform: none;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .btn:hover::before {
+        left: 100%;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 25px 50px -12px rgba(102, 126, 234, 0.25);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, var(--success), #059669);
+      }
+
+      .btn-success:hover {
+        box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.25);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--info), #2563eb);
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, var(--warning), #d97706);
+      }
+
+      .ev-charging-container {
+        background: linear-gradient(135deg, #059669, #047857);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin: 20px 0;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .ev-charging-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+          circle at 30% 20%,
+          rgba(16, 185, 129, 0.3) 0%,
+          transparent 50%
+        );
+        pointer-events: none;
+      }
+
+      .charging-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 2;
+        padding: 10px;
+      }
+
+      .navigation-container {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin: 30px 0;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .nav-header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .nav-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-subtitle {
+        color: #94a3b8;
+        font-weight: 400;
+      }
+
+      #navDirections,
+      #exitNavDirections {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: rgba(251, 191, 36, 0.15);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        color: #fbbf24;
+        border-radius: 12px;
+        display: inline-block;
+        font-size: 1.1rem;
+        font-weight: 500;
+        transition: all 0.3s ease-in-out;
+        min-height: 45px;
+      }
+
+      .parking-complex {
+        background: linear-gradient(135deg, #2d3748, #1a202c);
+        border-radius: 20px;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        min-height: 400px;
+      }
+
+      .parking-complex::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            circle at 20% 30%,
+            rgba(59, 130, 246, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(245, 158, 11, 0.1) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+
+      .parking-row-top,
+      .parking-row-bottom {
+        display: grid;
+        grid-template-columns: repeat(20, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .parking-row-bottom {
+        margin-top: 20px;
+        margin-bottom: 0;
+      }
+
+      .parking-floor {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+        gap: 15px;
+        padding: 20px;
+        background: var(--bg-glass-dark);
+        border-radius: 15px;
+        margin-top: 20px;
+      }
+
+      .parking-slot-3d {
+        aspect-ratio: 1.2 / 1;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+        border: 2px solid transparent;
+        overflow: hidden;
+      }
+
+      .parking-slot-3d::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: inherit;
+        background: linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .parking-slot-3d:hover::before {
+        opacity: 1;
+      }
+
+      .slot-available-3d {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .slot-occupied-3d {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .slot-assigned-3d {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #1f2937;
+        animation: glowPulse 2s ease-in-out infinite;
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4);
+        border-color: #fcd34d;
+        z-index: 10;
+      }
+
+      .slot-ev-charging {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: white;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .slot-ev-charging::after {
+        content: "⚡";
+        position: absolute;
+        top: 2px;
+        right: 4px;
+        font-size: 0.8rem;
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+      }
+
+      @keyframes glowPulse {
+        0%,
+        100% {
+          box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4),
+            0 0 30px rgba(251, 191, 36, 0.3);
+        }
+        50% {
+          box-shadow: 0 12px 35px rgba(251, 191, 36, 0.6),
+            0 0 50px rgba(251, 191, 36, 0.5);
+        }
+      }
+
+      .driving-lane {
+        height: 120px;
+        background: linear-gradient(
+          90deg,
+          #374151 0%,
+          #4b5563 25%,
+          #374151 50%,
+          #4b5563 75%,
+          #374151 100%
+        );
+        margin: 30px 0;
+        border-radius: 15px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .lane-markings {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: repeating-linear-gradient(
+          90deg,
+          #e5e7eb 0px,
+          #e5e7eb 20px,
+          transparent 20px,
+          transparent 40px
+        );
+        transform: translateY(-50%);
+        animation: roadMarkings 3s linear infinite;
+      }
+
+      .navigation-path {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        pointer-events: none;
+        z-index: 15;
+      }
+
+      .path-segment {
+        position: absolute;
+        background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+        border-radius: 2px;
+        box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+        animation: pathGlow 1.5s ease-in-out infinite;
+        transform-origin: left center;
+      }
+
+      @keyframes pathGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+          opacity: 0.8;
+        }
+        50% {
+          box-shadow: 0 0 20px rgba(251, 191, 36, 0.9);
+          opacity: 1;
+        }
+      }
+
+      @keyframes roadMarkings {
+        0% {
+          transform: translateY(-50%) translateX(0);
+        }
+        100% {
+          transform: translateY(-50%) translateX(40px);
+        }
+      }
+
+      .vehicle-3d {
+        position: absolute;
+        font-size: 2.5rem;
+        transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 100;
+        transform-origin: center;
+        filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+        animation: vehicleBob 2s ease-in-out infinite;
+        will-change: transform, left, top;
+      }
+
+      .charging-animation {
+        position: absolute;
+        font-size: 1.5rem;
+        z-index: 101;
+        opacity: 0;
+        animation: chargeEffect 1s ease-in-out infinite;
+      }
+
+      @keyframes chargeEffect {
+        0%,
+        100% {
+          transform: scale(0.8);
+          opacity: 0.5;
+        }
+        50% {
+          transform: scale(1.2);
+          opacity: 1;
+        }
+      }
+
+      @keyframes vehicleBob {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-2px);
+        }
+      }
+
+      .entrance-exit {
+        position: absolute;
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        z-index: 20;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .entrance {
+        left: 15px;
+      }
+
+      .exit {
+        right: 15px;
+      }
+
+      .payment-container {
+        background: linear-gradient(135deg, #7c3aed, #5b21b6);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 40px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .payment-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            circle at 30% 20%,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 70% 80%,
+            rgba(124, 58, 237, 0.3) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+
+      .auto-payment-indicator {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 25px;
+        padding: 8px 16px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .payment-method-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .payment-method {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 25px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .payment-method::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        transition: left 0.6s;
+      }
+
+      .payment-method:hover::before {
+        left: 100%;
+      }
+
+      .payment-method:hover {
+        transform: translateY(-8px);
+        border-color: rgba(255, 255, 255, 0.4);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      .payment-method.selected {
+        background: rgba(16, 185, 129, 0.2);
+        border-color: var(--success);
+        transform: translateY(-4px);
+      }
+
+      .bill-display {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 16px;
+        padding: 30px;
+        margin: 20px 0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .bill-amount {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin: 15px 0;
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .status-indicator {
+        position: fixed;
+        top: 30px;
+        right: 30px;
+        background: var(--success);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 12px;
+        font-weight: 600;
+        z-index: 1000;
+        animation: slideInRight 0.5s ease-out;
+        display: none;
+        box-shadow: var(--shadow-lg);
+      }
+
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+
+      .loading-spinner {
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 3px solid #fff;
+        width: 24px;
+        height: 24px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        margin-right: 12px;
+        vertical-align: middle;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .real-time-updates {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        z-index: 1000;
+        max-width: 300px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .qr-container {
+        text-align: center;
+        margin: 20px 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+      }
+
+      .qr-code {
+        display: inline-block;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        margin: 15px 0;
+      }
+
+      .qr-code img {
+        width: 250px;
+        height: 250px;
+        border-radius: 8px;
+        border: 2px solid #e5e7eb;
+      }
+
+      .payment-confirmation {
+        background: rgba(16, 185, 129, 0.1);
+        border: 2px solid rgba(16, 185, 129, 0.3);
+        border-radius: 16px;
+        padding: 30px;
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      .payment-success {
+        font-size: 4rem;
+        margin-bottom: 20px;
+      }
+
+      .payment-timer {
+        font-size: 1.2rem;
+        margin: 20px 0;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        display: inline-block;
+      }
+
+      .counter-payment {
+        background: rgba(59, 130, 246, 0.1);
+        border: 2px solid rgba(59, 130, 246, 0.3);
+        border-radius: 16px;
+        padding: 30px;
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      .counter-instructions {
+        font-size: 1.1rem;
+        margin: 15px 0;
+        line-height: 1.6;
+      }
+
+      .vehicle-display {
+        background: rgba(251, 191, 36, 0.1);
+        border: 2px solid rgba(251, 191, 36, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+        .header h1 {
+          font-size: 2rem;
+        }
+        .card {
+          padding: 25px;
+        }
+        .parking-row-top,
+        .parking-row-bottom {
+          grid-template-columns: repeat(10, 1fr);
+          gap: 6px;
+        }
+        .parking-floor {
+          grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+          gap: 10px;
+        }
+        .vehicle-3d {
+          font-size: 2rem;
+        }
+        .bill-amount {
+          font-size: 2.5rem;
+        }
+        .qr-code img {
+          width: 200px;
+          height: 200px;
+        }
+      }
+    </style>
+    <!-- Tesseract.js for ANPR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  </head>
+  <body>
+    <div id="statusIndicator" class="status-indicator"></div>
+    <div
+      id="realTimeUpdates"
+      class="real-time-updates"
+      style="display: none"
+    ></div>
+
+    <div class="container">
+      <!-- Page 1: Enhanced ANPR Scanning -->
+      <div id="scanPage" class="page active">
+        <div class="header">
+          <h1>SMART PARK PRO</h1>
+          <p>Automated Parking with ANPR & Navigation</p>
+          <div class="progress-container">
+            <div class="progress-fill"></div>
+          </div>
+          <button
+            class="btn"
+            onclick="alert('To view the Staff Dashboard, please open the staff_dashboard.html file in a separate browser tab.')"
+            style="position: absolute; top: 10px; right: 10px"
+          >
+            📊 Staff Dashboard
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="scanner-container" style="text-align: center">
+            <div id="plateResult" style="display: none; margin-bottom: 30px">
+              <div
+                style="
+                  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+                  color: #1f2937;
+                  border: 3px solid white;
+                  padding: 25px;
+                  border-radius: 16px;
+                  text-align: center;
+                  margin: 25px 0;
+                  box-shadow: 0 15px 35px rgba(251, 191, 36, 0.3);
+                  animation: plateDetected 0.8s ease-out;
+                "
+              >
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    margin-bottom: 10px;
+                    font-weight: 500;
+                    opacity: 0.8;
+                  "
+                >
+                  VEHICLE DETECTED
+                </div>
+                <div
+                  id="detectedPlateText"
+                  style="
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 2.8rem;
+                    font-weight: 700;
+                    letter-spacing: 0.15em;
+                  "
+                ></div>
+              </div>
+
+              <!-- EV Detection System -->
+              <div id="evDetectionResult" style="display: none; margin: 20px 0">
+                <div class="ev-charging-container">
+                  <div style="text-align: center; margin-bottom: 20px">
+                    <div style="font-size: 2rem; margin-bottom: 10px">🔋</div>
+                    <h3>Electric Vehicle Detected!</h3>
+                    <p style="margin-top: 10px; opacity: 0.9">
+                      Would you like to reserve a charging slot?
+                    </p>
+                  </div>
+
+                  <div class="charging-status">
+                    <div style="font-size: 0.9rem" id="evSlotsAvailableText">
+                      ⚡ 12 charging slots available
+                    </div>
+                  </div>
+
+                  <div style="text-align: center">
+                    <button
+                      class="btn btn-success"
+                      onclick="requestChargingSlot()"
+                    >
+                      ⚡ Reserve Charging Slot
+                    </button>
+                    <button
+                      class="btn"
+                      onclick="skipCharging()"
+                      style="margin-left: 10px"
+                    >
+                      Skip Charging
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-success" onclick="confirmPlate()">
+                ✅ Confirm & Continue
+              </button>
+            </div>
+
+            <div id="scanActionContainer">
+              <h2
+                style="
+                  margin-bottom: 30px;
+                  color: var(--primary);
+                  font-weight: 600;
+                "
+              >
+                📷 Advanced Recognition Ready
+              </h2>
+              <button
+                class="btn btn-primary"
+                id="startScanBtn"
+                onclick="startAnprScanner()"
+              >
+                📷 Start ANPR Scan
+              </button>
+              <button
+                class="btn"
+                onclick="showManualEntryDialog('Manual entry')"
+                style="margin-left: 15px"
+              >
+                ⌨️ Manual Entry
+              </button>
+            </div>
+
+            <div
+              class="video-wrapper"
+              id="videoWrapper"
+              style="
+                position: relative;
+                display: none;
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: var(--shadow);
+                max-width: 600px;
+                margin: auto;
+              "
+            >
+              <video
+                id="videoElement"
+                autoplay
+                muted
+                playsinline
+                style="width: 100%; border-radius: 16px; transform: scaleX(-1)"
+              ></video>
+              <canvas id="canvasElement" style="display: none"></canvas>
+              <!-- Debug Canvas: This will show the processed image -->
+              <canvas
+                id="debugCanvas"
+                style="
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  width: 100%;
+                  height: 100%;
+                  display: none;
+                  transform: scaleX(-1);
+                "
+              ></canvas>
+              <div
+                style="
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  width: 100%;
+                  height: 100%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  pointer-events: none;
+                "
+              >
+                <div
+                  id="scanOverlay"
+                  style="
+                    border: 4px dashed rgba(251, 191, 36, 0.8);
+                    width: 80%;
+                    height: 30%;
+                    border-radius: 12px;
+                    box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.4);
+                  "
+                ></div>
+                <div
+                  id="scanningIndicator"
+                  style="
+                    display: none;
+                    position: absolute;
+                    bottom: 30px;
+                    background: rgba(0, 0, 0, 0.8);
+                    color: white;
+                    padding: 12px 24px;
+                    border-radius: 25px;
+                    font-weight: 600;
+                  "
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 2: Enhanced Slot Assignment -->
+      <div id="assignPage" class="page">
+        <div class="header">
+          <h1>🅿️ Smart Slot Assignment</h1>
+          <p>Optimized parking allocation</p>
+          <div class="progress-container">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="text-align: center; margin: 40px 0">
+            <div
+              style="
+                display: inline-flex;
+                align-items: center;
+                background: var(--bg-glass);
+                padding: 15px 25px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+              "
+            >
+              <div
+                style="font-size: 1.2rem; margin-right: 15px"
+                id="vehicleIcon"
+              >
+                🚗
+              </div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.9rem;
+                    color: var(--text-light);
+                    margin-bottom: 5px;
+                  "
+                >
+                  VEHICLE
+                </div>
+                <div style="font-weight: 600" id="assignedVehicle">-</div>
+              </div>
+            </div>
+            <div
+              style="
+                font-size: 4rem;
+                color: var(--success);
+                font-weight: 800;
+                margin: 30px 0;
+                text-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+              "
+              id="slotAssignmentDisplay"
+            >
+              SLOT <span id="assignedSlotDisplay">-</span>
+            </div>
+            <div
+              style="
+                display: inline-flex;
+                align-items: center;
+                background: var(--bg-glass);
+                padding: 12px 20px;
+                border-radius: 10px;
+              "
+            >
+              <div style="font-size: 1rem; margin-right: 10px">⏰</div>
+              <div>
+                <span style="color: var(--text-light); font-size: 0.9rem"
+                  >Entry:</span
+                >
+                <span
+                  id="assignedTime"
+                  style="font-weight: 600; margin-left: 8px"
+                  >-</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="parking-floor" id="parkingGrid"></div>
+
+          <div style="text-align: center; margin-top: 40px">
+            <button
+              class="btn btn-primary"
+              onclick="proceedToNavigation()"
+              style="font-size: 1.1rem; padding: 18px 36px"
+            >
+              🧭 Start Navigation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 3: Advanced Navigation -->
+      <div id="navPage" class="page">
+        <div class="header">
+          <h1>🗺️ Smart Navigation</h1>
+          <p>Real-time route optimization to your assigned slot</p>
+          <div class="progress-container">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="navigation-container">
+          <div class="nav-header">
+            <h2 class="nav-title">
+              Navigate to Slot <span id="navSlotDisplay">-</span>
+            </h2>
+            <p id="navDirections" class="nav-subtitle">-</p>
+          </div>
+
+          <div class="parking-complex" id="parkingComplex">
+            <div class="entrance-exit entrance">🚪 ENTRANCE</div>
+            <div class="entrance-exit exit">🚪 EXIT</div>
+
+            <div class="parking-row-top" id="parkingRowTop"></div>
+
+            <div class="driving-lane" id="drivingLane">
+              <div class="lane-markings"></div>
+            </div>
+
+            <div class="parking-row-bottom" id="parkingRowBottom"></div>
+          </div>
+
+          <div style="text-align: center; margin-top: 30px">
+            <button
+              class="btn btn-success"
+              onclick="arrivedAtSlot()"
+              style="font-size: 1.1rem; padding: 18px 36px"
+            >
+              ✅ I've Arrived at My Slot
+            </button>
+            <button
+              class="btn btn-warning"
+              onclick="requestAssistance('entry')"
+              style="margin-left: 15px"
+            >
+              🆘 Need Assistance
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 4: Real-time Payment System -->
+      <div id="billPage" class="page">
+        <div class="header">
+          <h1>💳 Smart Payment</h1>
+          <p>Complete your payment to exit the parking</p>
+          <div class="progress-container">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="payment-container">
+          <div class="auto-payment-indicator">
+            <span style="margin-right: 8px">⚡</span>
+            Quick Payment Options Available
+          </div>
+
+          <div class="bill-display">
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+                margin-bottom: 25px;
+              "
+            >
+              <div>
+                <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem">
+                  Vehicle
+                </div>
+                <div style="font-weight: 600" id="billVehicle">-</div>
+              </div>
+              <div>
+                <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem">
+                  Slot
+                </div>
+                <div style="font-weight: 600" id="billSlot">-</div>
+              </div>
+              <div>
+                <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem">
+                  Duration
+                </div>
+                <div style="font-weight: 600" id="parkingDuration">-</div>
+              </div>
+              <div>
+                <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem">
+                  Rate
+                </div>
+                <div style="font-weight: 600">
+                  ₹<span id="hourlyRate">20</span>/hour
+                </div>
+              </div>
+            </div>
+
+            <div class="bill-amount">₹<span id="totalAmount">0</span></div>
+          </div>
+
+          <!-- Enhanced Payment Methods -->
+          <div class="payment-method-grid">
+            <div
+              class="payment-method selected"
+              data-method="qr"
+              onclick="selectPaymentMethod('qr')"
+            >
+              <div style="font-size: 2rem; margin-bottom: 10px">📱</div>
+              <div style="font-weight: 600; margin-bottom: 5px">QR Code</div>
+              <div style="font-size: 0.9rem; opacity: 0.8">Scan & Pay</div>
+            </div>
+            <div
+              class="payment-method"
+              data-method="cash"
+              onclick="selectPaymentMethod('cash')"
+            >
+              <div style="font-size: 2rem; margin-bottom: 10px">💵</div>
+              <div style="font-weight: 600; margin-bottom: 5px">
+                Cash at Counter
+              </div>
+              <div style="font-size: 0.9rem; opacity: 0.8">Pay with Cash</div>
+            </div>
+            <div
+              class="payment-method"
+              data-method="fastag"
+              onclick="selectPaymentMethod('fastag')"
+            >
+              <div style="font-size: 2rem; margin-bottom: 10px">🏷️</div>
+              <div style="font-weight: 600; margin-bottom: 5px">
+                Fastag at Counter
+              </div>
+              <div style="font-size: 0.9rem; opacity: 0.8">RFID Payment</div>
+            </div>
+          </div>
+
+          <!-- QR Code Payment Section -->
+          <div id="qrPaymentSection" class="qr-container">
+            <h3>Scan QR Code to Pay</h3>
+            <div class="qr-code">
+              <!-- Ensure "qr-code.png" is in the same folder as this HTML file -->
+              <img
+                src="qr-code.png"
+                alt="QR Code for Payment"
+                onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';"
+              />
+              <div
+                id="qrFallback"
+                style="display: none; text-align: center; color: #6b7280"
+              >
+                <div style="font-size: 3rem; margin-bottom: 10px">📱</div>
+                <div>QR Code Image Missing</div>
+                <div style="font-size: 0.8rem; margin-top: 10px">
+                  Place your qr-code.png file in the same directory
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 15px; font-size: 0.9rem">
+              <p>Scan with Google Pay, PhonePe, Paytm, or any UPI app</p>
+              <p style="font-weight: 600; color: #fbbf24; margin-top: 10px">
+                Amount: ₹<span id="qrAmount">0</span>
+              </p>
+            </div>
+
+            <div
+              class="payment-confirmation"
+              id="qrConfirmation"
+              style="display: none"
+            >
+              <div class="payment-success">✅</div>
+              <h3>Payment Successful!</h3>
+              <p>
+                Transaction ID:
+                <strong>#TXN<span id="transactionId"></span></strong>
+              </p>
+              <p>
+                Amount: <strong>₹<span id="paidAmount">0</span></strong>
+              </p>
+              <div class="payment-timer">
+                Proceeding to exit in <span id="exitTimer">5</span> seconds...
+              </div>
+            </div>
+
+            <div style="margin-top: 20px">
+              <button
+                class="btn btn-success"
+                id="confirmQRPayment"
+                onclick="confirmQRPayment()"
+                style="font-size: 1.1rem; padding: 18px 36px"
+              >
+                ✅ I've Paid via QR Code
+              </button>
+            </div>
+          </div>
+
+          <!-- Cash Payment Section -->
+          <div
+            id="cashPaymentSection"
+            class="counter-payment"
+            style="display: none"
+          >
+            <h3>💵 Cash Payment</h3>
+            <div class="counter-instructions">
+              <p>
+                Please proceed to the payment counter with your vehicle details:
+              </p>
+              <div class="vehicle-display">
+                <span id="cashVehicleNumber">-</span>
+              </div>
+              <p>
+                Total Amount: <strong>₹<span id="cashAmount">0</span></strong>
+              </p>
+              <p>Show this screen to the counter staff for verification.</p>
+            </div>
+
+            <div
+              class="payment-confirmation"
+              id="cashConfirmation"
+              style="display: none"
+            >
+              <div class="payment-success">✅</div>
+              <h3>Cash Payment Received!</h3>
+              <p>Thank you for your payment.</p>
+              <div class="payment-timer">
+                Proceeding to exit in
+                <span id="cashExitTimer">5</span> seconds...
+              </div>
+            </div>
+
+            <div style="margin-top: 20px">
+              <button
+                class="btn btn-success"
+                id="confirmCashPayment"
+                onclick="confirmCashPayment()"
+                style="font-size: 1.1rem; padding: 18px 36px"
+              >
+                ✅ Cash Received at Counter
+              </button>
+            </div>
+          </div>
+
+          <!-- Fastag Payment Section -->
+          <div
+            id="fastagPaymentSection"
+            class="counter-payment"
+            style="display: none"
+          >
+            <h3>🏷️ Fastag Payment</h3>
+            <div class="counter-instructions">
+              <p>Please proceed to the Fastag counter with your vehicle:</p>
+              <div class="vehicle-display">
+                <span id="fastagVehicleNumber">-</span>
+              </div>
+              <p>
+                Total Amount: <strong>₹<span id="fastagAmount">0</span></strong>
+              </p>
+              <p>Your Fastag will be automatically scanned and charged.</p>
+            </div>
+
+            <div
+              class="payment-confirmation"
+              id="fastagConfirmation"
+              style="display: none"
+            >
+              <div class="payment-success">✅</div>
+              <h3>Fastag Payment Successful!</h3>
+              <p>
+                Transaction ID:
+                <strong>#FT<span id="fastagTransactionId"></span></strong>
+              </p>
+              <p>
+                Amount: <strong>₹<span id="fastagPaidAmount">0</span></strong>
+              </p>
+              <div class="payment-timer">
+                Proceeding to exit in
+                <span id="fastagExitTimer">5</span> seconds...
+              </div>
+            </div>
+
+            <div style="margin-top: 20px">
+              <button
+                class="btn btn-success"
+                id="confirmFastagPayment"
+                onclick="confirmFastagPayment()"
+                style="font-size: 1.1rem; padding: 18px 36px"
+              >
+                ✅ Fastag Payment Processed
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 5: NEW Exit Navigation Page -->
+      <div id="exitNavPage" class="page">
+        <div class="header">
+          <h1>🗺️ Smart Exit Navigation</h1>
+          <p>Follow the real-time route to the exit</p>
+          <div class="progress-container">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="navigation-container">
+          <div class="nav-header">
+            <h2 class="nav-title">
+              Navigate to Exit from Slot <span id="exitNavSlotDisplay">-</span>
+            </h2>
+            <p id="exitNavDirections" class="nav-subtitle">-</p>
+          </div>
+
+          <div class="parking-complex" id="exitParkingComplex">
+            <div class="entrance-exit entrance">🚪 ENTRANCE</div>
+            <div class="entrance-exit exit">🚪 EXIT</div>
+
+            <div class="parking-row-top" id="exitParkingRowTop"></div>
+
+            <div class="driving-lane" id="exitDrivingLane">
+              <div class="lane-markings"></div>
+            </div>
+
+            <div class="parking-row-bottom" id="exitParkingRowBottom"></div>
+          </div>
+
+          <div style="text-align: center; margin-top: 30px">
+            <button
+              class="btn btn-success"
+              onclick="completePayment()"
+              style="font-size: 1.1rem; padding: 18px 36px"
+            >
+              ✅ Complete Session & Exit
+            </button>
+            <button
+              class="btn btn-warning"
+              onclick="requestAssistance('exit')"
+              style="margin-left: 15px"
+            >
+              🆘 Need Assistance
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =================================================================
+      // DEBUG MODE & STAFF PASSWORD
+      // =================================================================
+      const DEBUG_MODE = false; // SET TO true TO SEE THE PROCESSED IMAGE
+      const STAFF_PASSWORD = "admin123"; // Change this for report access
+
+      // =================================================================
+      // MERGED CONFIGURATION
+      // =================================================================
+      const config = {
+        totalSlots: 40,
+        topRowSlots: 20,
+        bottomRowSlots: 20,
+        hourlyRate: 20,
+        evChargingRate: 35,
+        occupiedSlots: [3, 7, 12, 18, 25, 28, 35, 38],
+        evChargingSlots: [2, 4, 6, 8, 16, 20, 24, 32, 36, 40],
+        maxParkingHours: 24,
+        gracePeriod: 5,
+      };
+
+      // =================================================================
+      // MERGED APPLICATION STATE
+      // =================================================================
+      let state = {
+        currentPlate: null,
+        isEV: false,
+        needsCharging: false,
+        assignedSlot: null,
+        entryTime: null,
+        exitTime: null,
+        parkingSlots: [],
+        cameraStream: null,
+        scanInterval: null,
+        animationTimeoutId: null,
+        selectedPaymentMethod: "qr",
+        totalAmount: 0,
+        isParked: false,
+        tesseractWorker: null,
+        ocrInProgress: false,
+        paymentConfirmed: false,
+        exitTimer: null,
+        parkingSessions:
+          JSON.parse(localStorage.getItem("parkingSessions")) || [],
+      };
+
+      // =================================================================
+      // CORE APPLICATION & TESSERACT INITIALIZATION
+      // =================================================================
+      document.addEventListener("DOMContentLoaded", async () => {
+        console.log("Smart Parking Pro System Initialized");
+        await initializeTesseract();
+        initializeParkingSlots();
+        showStatus("🚀 Smart Parking Pro Ready", "success");
+        showPage("scanPage");
+        initializeRealTimeUpdates();
+        selectPaymentMethod("qr");
+        if (DEBUG_MODE) {
+          document.getElementById("debugCanvas").style.display = "block";
+        }
+      });
+
+      async function initializeTesseract() {
+        showStatus("🧠 Initializing recognition engine...", "info");
+        try {
+          state.tesseractWorker = await Tesseract.createWorker("eng", 1, {
+            logger: (m) => {
+              if (DEBUG_MODE) console.log(m);
+            },
+          });
+          await state.tesseractWorker.setParameters({
+            tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+          });
+          console.log("Tesseract worker initialized successfully.");
+          showStatus("✅ Recognition Engine Ready", "success");
+        } catch (error) {
+          console.error("Failed to initialize Tesseract:", error);
+          showStatus("❌ Recognition Engine Failed to Load", "error");
+        }
+      }
+
+      function showPage(pageId) {
+        if (state.animationTimeoutId) clearTimeout(state.animationTimeoutId);
+
+        document
+          .querySelectorAll(".page")
+          .forEach((page) => page.classList.remove("active"));
+        const targetPage = document.getElementById(pageId);
+
+        if (targetPage) {
+          targetPage.classList.add("active");
+          updateProgressBar(pageId);
+
+          if (pageId === "billPage") {
+            calculateBill();
+            state.paymentConfirmed = false;
+            if (state.exitTimer) clearInterval(state.exitTimer);
+          }
+        }
+      }
+
+      function updateProgressBar(pageId) {
+        const progressMap = {
+          scanPage: "15%",
+          assignPage: "30%",
+          navPage: "45%",
+          billPage: "60%",
+          exitNavPage: "80%",
+        };
+        const fill = document.querySelector(`#${pageId} .progress-fill`);
+        if (fill) {
+          setTimeout(() => {
+            fill.style.width = progressMap[pageId] || "0%";
+          }, 100);
+        }
+      }
+
+      function showStatus(message, type = "info") {
+        const indicator = document.getElementById("statusIndicator");
+        if (indicator) {
+          indicator.textContent = message;
+          indicator.className = "status-indicator";
+          indicator.style.backgroundColor = {
+            success: "var(--success)",
+            error: "var(--error)",
+            info: "var(--info)",
+            warning: "var(--warning)",
+          }[type];
+          indicator.style.display = "block";
+          setTimeout(() => (indicator.style.display = "none"), 4000);
+        }
+      }
+
+      function initializeRealTimeUpdates() {
+        const updatesDiv = document.getElementById("realTimeUpdates");
+        updatesDiv.innerHTML = "🔄 System Status: Ready";
+        updatesDiv.style.display = "block";
+
+        setInterval(() => {
+          const availableSlots = state.parkingSlots.filter(
+            (slot) => !slot.isOccupied
+          ).length;
+          const evSlotsAvailable = config.evChargingSlots.filter(
+            (slotNum) => !state.parkingSlots[slotNum - 1].isOccupied
+          ).length;
+
+          if (document.getElementById("evSlotsAvailableText")) {
+            document.getElementById(
+              "evSlotsAvailableText"
+            ).textContent = `⚡ ${evSlotsAvailable} charging slots available`;
+          }
+
+          updatesDiv.innerHTML = `
+            <div style="margin-bottom: 5px;">🕐 ${new Date().toLocaleTimeString()}</div>
+            <div>🅿️ Available: ${availableSlots}/${config.totalSlots}</div>
+            <div>⚡ EV Slots: ${evSlotsAvailable}/${
+            config.evChargingSlots.length
+          }</div>
+            ${
+              state.isParked
+                ? `<div>⏱️ Parked: ${getFormattedDuration()}</div>`
+                : ""
+            }
+          `;
+        }, 1000);
+      }
+
+      // =================================================================
+      // ADVANCED ANPR SCANNER SYSTEM
+      // =================================================================
+      async function startAnprScanner() {
+        if (!state.tesseractWorker) {
+          showStatus("❌ Recognition engine not ready. Please wait.", "error");
+          return;
+        }
+        console.log("Starting Advanced ANPR Scanner");
+        const videoWrapper = document.getElementById("videoWrapper");
+        const videoElement = document.getElementById("videoElement");
+        const startBtn = document.getElementById("startScanBtn");
+        const indicator = document.getElementById("scanningIndicator");
+
+        startBtn.disabled = true;
+        startBtn.innerHTML =
+          '<div class="loading-spinner"></div> Initializing Camera...';
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: "environment",
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+          });
+
+          videoElement.srcObject = stream;
+          state.cameraStream = stream;
+
+          videoWrapper.style.display = "block";
+          document.getElementById("scanActionContainer").style.display = "none";
+          indicator.style.display = "block";
+          indicator.innerHTML = "🔍 Searching for vehicle...";
+
+          state.ocrInProgress = false;
+          if (state.scanInterval) clearInterval(state.scanInterval);
+          state.scanInterval = setInterval(triggerOcr, 1200);
+        } catch (err) {
+          console.error("Camera access failed:", err);
+          showStatus("📷 Camera Error: Please grant permissions.", "error");
+          resetScannerUI();
+          showManualEntryDialog("Camera not available.");
+        }
+      }
+
+      function triggerOcr() {
+        if (!state.cameraStream || state.ocrInProgress || state.currentPlate) {
+          return;
+        }
+        recognizePlateFromVideo();
+      }
+
+      function rgbToHsv(r, g, b) {
+        (r /= 255), (g /= 255), (b /= 255);
+        let max = Math.max(r, g, b),
+          min = Math.min(r, g, b);
+        let h,
+          s,
+          v = max;
+        let d = max - min;
+        s = max == 0 ? 0 : d / max;
+        if (max == min) {
+          h = 0;
+        } else {
+          switch (max) {
+            case r:
+              h = (g - b) / d + (g < b ? 6 : 0);
+              break;
+            case g:
+              h = (b - r) / d + 2;
+              break;
+            case b:
+              h = (r - g) / d + 4;
+              break;
+          }
+          h /= 6;
+        }
+        return [h, s, v];
+      }
+
+      function sharpen(ctx, width, height) {
+        ctx.filter = "contrast(200%) brightness(1.2)";
+        ctx.drawImage(ctx.canvas, 0, 0, width, height, 0, 0, width, height);
+        ctx.filter = "none";
+      }
+
+      async function recognizePlateFromVideo() {
+        if (state.ocrInProgress) return;
+        state.ocrInProgress = true;
+
+        const video = document.getElementById("videoElement");
+        const canvas = document.getElementById("canvasElement");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let data = imageData.data;
+
+        let greenPixelCount = 0;
+        const totalPixels = data.length / 4;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const [h, s, v] = rgbToHsv(data[i], data[i + 1], data[i + 2]);
+          if (h > 0.25 && h < 0.45 && s > 0.5 && v > 0.3) {
+            greenPixelCount++;
+          }
+        }
+
+        const isEV = greenPixelCount / totalPixels > 0.05;
+        document.getElementById("scanOverlay").style.borderColor = isEV
+          ? "rgba(16, 185, 129, 0.8)"
+          : "rgba(251, 191, 36, 0.8)";
+        document.getElementById("scanningIndicator").innerHTML = isEV
+          ? "✅ Green Plate Detected! Reading..."
+          : "🤖 Reading Plate...";
+
+        for (let i = 0; i < data.length; i += 4) {
+          const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+          if (isEV) {
+            const [h, s, v] = rgbToHsv(data[i], data[i + 1], data[i + 2]);
+            const isGreen = h > 0.25 && h < 0.45 && s > 0.5 && v > 0.3;
+
+            if (isGreen && brightness < 190) {
+              data[i] = data[i + 1] = data[i + 2] = 0;
+            } else {
+              data[i] = data[i + 1] = data[i + 2] = 255;
+            }
+          } else {
+            if (brightness > 128) {
+              data[i] = data[i + 1] = data[i + 2] = 255;
+            } else {
+              data[i] = data[i + 1] = data[i + 2] = 0;
+            }
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+
+        if (isEV) {
+          sharpen(ctx, canvas.width, canvas.height);
+        }
+
+        if (DEBUG_MODE) {
+          document
+            .getElementById("debugCanvas")
+            .getContext("2d")
+            .drawImage(canvas, 0, 0);
+        }
+
+        try {
+          const {
+            data: { text },
+          } = await state.tesseractWorker.recognize(canvas);
+          const cleanedText = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          console.log("Cleaned OCR Text:", cleanedText);
+
+          const plateRegex = /[A-Z]{2}[0-9]{1,2}[A-Z]{1,2}[0-9]{4}/g;
+          const matches = cleanedText.match(plateRegex);
+
+          if (matches && matches.length > 0) {
+            const longestMatch = matches.sort((a, b) => b.length - a.length)[0];
+            handleSuccessfulScan(longestMatch, isEV);
+          }
+        } catch (error) {
+          console.error("OCR Processing Error:", error);
+        } finally {
+          state.ocrInProgress = false;
+        }
+      }
+
+      function stopAnprScanner() {
+        if (state.scanInterval) {
+          clearInterval(state.scanInterval);
+          state.scanInterval = null;
+        }
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((track) => track.stop());
+          state.cameraStream = null;
+        }
+        document.getElementById("videoWrapper").style.display = "none";
+      }
+
+      function showManualEntryDialog(reason) {
+        const plateInput = prompt(
+          `🔤 Manual Entry (${reason})\n\nPlease enter vehicle number:\n(e.g., MH12AB1234)`
+        );
+
+        if (plateInput && plateInput.trim().length > 0) {
+          const formattedPlate = plateInput.trim().toUpperCase();
+          if (validatePlateFormat(formattedPlate)) {
+            const isEV = confirm(
+              `Is the vehicle with plate "${formattedPlate}" an EV (green number plate)?`
+            );
+            handleSuccessfulScan(formattedPlate, isEV);
+          } else {
+            showStatus("❌ Invalid plate format. Please try again.", "error");
+            setTimeout(() => showManualEntryDialog("Invalid format."), 1000);
+          }
+        } else {
+          showStatus(
+            "⚠️ Entry cancelled. Please try scanning again.",
+            "warning"
+          );
+          resetScannerUI();
+        }
+      }
+
+      function handleSuccessfulScan(plate, isEV) {
+        console.log("Vehicle detected:", plate, "EV:", isEV);
+        stopAnprScanner();
+        document.getElementById("detectedPlateText").textContent = plate;
+        document.getElementById("plateResult").style.display = "block";
+        document.getElementById("scanActionContainer").style.display = "none";
+
+        const confirmBtn = document.querySelector("#plateResult .btn-success");
+        if (isEV) {
+          confirmBtn.style.display = "none";
+        } else {
+          confirmBtn.style.display = "inline-block";
+        }
+
+        state.currentPlate = plate;
+        state.isEV = isEV;
+
+        if (isEV) {
+          document.getElementById("evDetectionResult").style.display = "block";
+        } else {
+          confirmBtn.style.display = "inline-block";
+        }
+
+        showStatus(
+          `✅ ${isEV ? "Electric " : ""}Vehicle Detected: ${plate}`,
+          "success"
+        );
+      }
+
+      function resetScannerUI() {
+        document.getElementById("scanActionContainer").style.display = "block";
+        document.getElementById("plateResult").style.display = "none";
+        document.getElementById("evDetectionResult").style.display = "none";
+        const startBtn = document.getElementById("startScanBtn");
+        startBtn.disabled = false;
+        startBtn.innerHTML = "📷 Start ANPR Scan";
+        document.getElementById("scanOverlay").style.borderColor =
+          "rgba(251, 191, 36, 0.8)";
+        state.currentPlate = null;
+      }
+
+      function validatePlateFormat(plate) {
+        const cleanedPlate = plate.replace(/\s/g, "");
+        const pattern = /^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$/;
+        return pattern.test(cleanedPlate);
+      }
+
+      function requestChargingSlot() {
+        state.needsCharging = true;
+        showStatus("⚡ Charging slot requested!", "success");
+        confirmPlate();
+      }
+
+      function skipCharging() {
+        state.needsCharging = false;
+        showStatus("ℹ️ Charging skipped - regular slot assigned", "info");
+        confirmPlate();
+      }
+
+      function confirmPlate() {
+        if (!state.currentPlate) {
+          showStatus("❌ No plate detected. Please scan again.", "error");
+          return;
+        }
+        showStatus("🔄 Processing vehicle registration...", "info");
+        assignSlot();
+      }
+
+      // =================================================================
+      // PARKING SLOT & REPORT MANAGEMENT
+      // =================================================================
+      function initializeParkingSlots() {
+        state.parkingSlots = Array.from(
+          { length: config.totalSlots },
+          (_, i) => ({
+            id: i + 1,
+            isOccupied: false,
+            isEvSlot: config.evChargingSlots.includes(i + 1),
+          })
+        );
+        config.occupiedSlots.forEach((slotNum) => {
+          if (slotNum <= config.totalSlots) {
+            state.parkingSlots[slotNum - 1].isOccupied = true;
+          }
+        });
+        updateParkingGrid();
+      }
+
+      function updateParkingGrid() {
+        const grid = document.getElementById("parkingGrid");
+        if (!grid) return;
+
+        grid.innerHTML = "";
+        state.parkingSlots.forEach((slot) => {
+          const slotElement = document.createElement("div");
+          slotElement.id = `slot-${slot.id}`;
+          slotElement.textContent = `P${slot.id}`;
+          slotElement.className = "parking-slot-3d";
+
+          if (slot.id === state.assignedSlot) {
+            slotElement.classList.add("slot-assigned-3d");
+          } else if (slot.isOccupied) {
+            slotElement.classList.add("slot-occupied-3d");
+          } else {
+            slotElement.classList.add("slot-available-3d");
+            slotElement.onclick = () => requestSlotChange(slot.id);
+          }
+
+          if (slot.isEvSlot) {
+            slotElement.classList.add("slot-ev-charging");
+          }
+          grid.appendChild(slotElement);
+        });
+      }
+
+      function requestSlotChange(newSlotNum) {
+        const targetSlot = state.parkingSlots[newSlotNum - 1];
+        if (targetSlot.isOccupied) {
+          showStatus(`❌ Slot P${newSlotNum} is already occupied.`, "error");
+          return;
+        }
+        const isEVSlot = targetSlot.isEvSlot;
+        const message = `Change to slot P${newSlotNum}?${
+          isEVSlot ? "\n(This is an EV charging slot)" : ""
+        }`;
+
+        if (confirm(message)) {
+          if (state.assignedSlot) {
+            state.parkingSlots[state.assignedSlot - 1].isOccupied = false;
+          }
+          state.assignedSlot = newSlotNum;
+          targetSlot.isOccupied = true;
+          if (isEVSlot) {
+            state.isEV = true;
+            state.needsCharging = true;
+            document.getElementById("vehicleIcon").textContent = "🔋";
+          }
+          document.getElementById(
+            "assignedSlotDisplay"
+          ).textContent = `P${newSlotNum}`;
+          updateParkingGrid();
+          showStatus(`✅ Slot changed to P${newSlotNum}`, "success");
+        }
+      }
+
+      function assignSlot() {
+        let availableSlots = [];
+        if (state.isEV && state.needsCharging) {
+          availableSlots = state.parkingSlots.filter(
+            (s) => s.isEvSlot && !s.isOccupied
+          );
+          if (availableSlots.length === 0) {
+            alert("🔋 No EV charging slots available. Assigning regular slot.");
+            state.needsCharging = false;
+          }
+        }
+        if (availableSlots.length === 0) {
+          availableSlots = state.parkingSlots.filter((s) => !s.isOccupied);
+        }
+        if (availableSlots.length === 0) {
+          alert("🚫 Parking lot is full. Please try later.");
+          resetScannerUI();
+          showPage("scanPage");
+          return;
+        }
+
+        const optimalSlot = availableSlots[0];
+        state.assignedSlot = optimalSlot.id;
+        optimalSlot.isOccupied = true;
+        state.entryTime = new Date();
+
+        document.getElementById("assignedVehicle").textContent =
+          state.currentPlate;
+        document.getElementById(
+          "assignedSlotDisplay"
+        ).textContent = `P${state.assignedSlot}`;
+        document.getElementById("assignedTime").textContent =
+          state.entryTime.toLocaleString("en-IN");
+        document.getElementById("vehicleIcon").textContent = state.isEV
+          ? "🔋"
+          : "🚗";
+        document.getElementById("slotAssignmentDisplay").style.color =
+          state.needsCharging ? "#8b5cf6" : "var(--success)";
+
+        updateParkingGrid();
+        showStatus(`🎯 Slot P${state.assignedSlot} assigned!`, "success");
+        setTimeout(() => showPage("assignPage"), 1000);
+      }
+
+      // =================================================================
+      // NAVIGATION & ASSISTANCE
+      // =================================================================
+      function proceedToNavigation() {
+        if (!state.assignedSlot) {
+          showStatus("❌ No slot assigned.", "error");
+          return;
+        }
+        document.getElementById(
+          "navSlotDisplay"
+        ).textContent = `P${state.assignedSlot}`;
+        showPage("navPage");
+        setTimeout(() => setupAdvancedNavigation("entry"), 100);
+      }
+
+      function proceedToExitNavigation() {
+        if (state.exitTimer) clearInterval(state.exitTimer);
+        if (!state.assignedSlot) {
+          showStatus("❌ Error: No vehicle session found.", "error");
+          return;
+        }
+        document.getElementById(
+          "exitNavSlotDisplay"
+        ).textContent = `P${state.assignedSlot}`;
+        showPage("exitNavPage");
+        setTimeout(() => setupAdvancedNavigation("exit"), 100);
+      }
+
+      function setupAdvancedNavigation(type = "entry") {
+        const isEntry = type === "entry";
+        const complexId = isEntry ? "parkingComplex" : "exitParkingComplex";
+        const topRowId = isEntry ? "parkingRowTop" : "exitParkingRowTop";
+        const bottomRowId = isEntry
+          ? "parkingRowBottom"
+          : "exitParkingRowBottom";
+
+        const parkingComplex = document.getElementById(complexId);
+        const parkingRowTop = document.getElementById(topRowId);
+        const parkingRowBottom = document.getElementById(bottomRowId);
+
+        parkingRowTop.innerHTML = "";
+        parkingRowBottom.innerHTML = "";
+
+        const oldVehicle = parkingComplex.querySelector(".vehicle-3d");
+        if (oldVehicle) oldVehicle.remove();
+        const oldPath = parkingComplex.querySelector(".navigation-path");
+        if (oldPath) oldPath.remove();
+
+        [...Array(config.topRowSlots)].forEach((_, i) =>
+          parkingRowTop.appendChild(createNavSlot(i + 1, type))
+        );
+        [...Array(config.bottomRowSlots)].forEach((_, i) =>
+          parkingRowBottom.appendChild(createNavSlot(i + 21, type))
+        );
+
+        const vehicle = document.createElement("div");
+        vehicle.className = "vehicle-3d";
+        vehicle.innerHTML = state.isEV ? "🔋" : "🚗";
+
+        const chargingIndicator = document.createElement("div");
+        chargingIndicator.className = "charging-animation";
+        chargingIndicator.innerHTML = "⚡";
+        vehicle.appendChild(chargingIndicator);
+
+        const pathContainer = document.createElement("div");
+        pathContainer.className = "navigation-path";
+
+        parkingComplex.appendChild(pathContainer);
+        parkingComplex.appendChild(vehicle);
+
+        if (isEntry) {
+          startNavigationAnimation(vehicle, state.assignedSlot);
+        } else {
+          startExitNavigationAnimation(vehicle, state.assignedSlot);
+        }
+      }
+
+      function createNavSlot(id, type) {
+        const slot = document.createElement("div");
+        const slotData = state.parkingSlots[id - 1];
+        slot.id = `${type}-slot-${id}`;
+        slot.className = "parking-slot-3d";
+        slot.textContent = `P${id}`;
+
+        if (id === state.assignedSlot) slot.classList.add("slot-assigned-3d");
+        else if (slotData.isOccupied) slot.classList.add("slot-occupied-3d");
+        else slot.classList.add("slot-available-3d");
+        if (slotData.isEvSlot) slot.classList.add("slot-ev-charging");
+        return slot;
+      }
+
+      function startNavigationAnimation(vehicle, targetSlotId) {
+        if (state.animationTimeoutId) clearTimeout(state.animationTimeoutId);
+
+        const targetSlotElement = document.getElementById(
+          `entry-slot-${targetSlotId}`
+        );
+        const drivingLane = document.getElementById("drivingLane");
+        const complex = document.getElementById("parkingComplex");
+        const pathContainer = complex.querySelector(".navigation-path");
+        const directions = document.getElementById("navDirections");
+
+        if (!targetSlotElement || !drivingLane || !complex || !pathContainer)
+          return;
+
+        const laneCenterY =
+          drivingLane.offsetTop + drivingLane.offsetHeight / 2;
+        const startX = -50;
+        const entranceX = 30;
+
+        const targetSlotParent = targetSlotElement.offsetParent;
+        const targetX =
+          targetSlotElement.offsetLeft +
+          targetSlotParent.offsetLeft +
+          targetSlotElement.offsetWidth / 2;
+        const targetY =
+          targetSlotElement.offsetTop +
+          targetSlotParent.offsetTop +
+          targetSlotElement.offsetHeight / 2;
+        const isTopRow = targetSlotId <= config.topRowSlots;
+
+        const animationSequence = [
+          {
+            x: startX,
+            y: laneCenterY,
+            rot: 0,
+            duration: 100,
+            instruction: "Prepare to enter the parking lot.",
+          },
+          {
+            x: targetX,
+            y: laneCenterY,
+            rot: 0,
+            duration: 2000,
+            instruction: `Drive straight towards column ${
+              Math.ceil(targetSlotId % 20) || 20
+            }.`,
+          },
+          {
+            x: targetX,
+            y: laneCenterY,
+            rot: isTopRow ? -90 : 90,
+            duration: 500,
+            instruction: `Turn ${
+              isTopRow ? "left" : "right"
+            } to face Slot P${targetSlotId}.`,
+          },
+          {
+            x: targetX,
+            y: targetY,
+            rot: isTopRow ? -90 : 90,
+            duration: 1500,
+            instruction: `You have arrived at Slot P${targetSlotId}.`,
+          },
+          {
+            x: targetX,
+            y: targetY,
+            rot: isTopRow ? -90 : 90,
+            duration: 1500,
+            instruction: `Parking... Path will restart.`,
+          },
+          {
+            x: targetX,
+            y: laneCenterY,
+            rot: isTopRow ? -90 : 90,
+            duration: 1500,
+            instruction: `Reversing from slot...`,
+          },
+          {
+            x: targetX,
+            y: laneCenterY,
+            rot: 0,
+            duration: 500,
+            instruction: `Aligning with lane...`,
+          },
+          {
+            x: startX,
+            y: laneCenterY,
+            rot: 0,
+            duration: 2000,
+            instruction: `Returning to entrance...`,
+          },
+        ];
+
+        let currentStep = 0;
+        function animate() {
+          const current = animationSequence[currentStep];
+          pathContainer.innerHTML = "";
+
+          if (currentStep < 3) {
+            const pathSegment1 = document.createElement("div");
+            pathSegment1.className = "path-segment";
+            pathSegment1.style.cssText = `left:${entranceX}px; top:${
+              laneCenterY - 2
+            }px; width:${targetX - entranceX}px; height:4px;`;
+            const pathSegment2 = document.createElement("div");
+            pathSegment2.className = "path-segment";
+            const vPathHeight = Math.abs(targetY - laneCenterY);
+            pathSegment2.style.cssText = `left:${targetX - 2}px; top:${
+              isTopRow ? targetY : laneCenterY - 2
+            }px; width:4px; height:${vPathHeight}px;`;
+            pathContainer.appendChild(pathSegment1);
+            pathContainer.appendChild(pathSegment2);
+          }
+
+          vehicle.style.transition = `all ${current.duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+          vehicle.style.left = `${current.x}px`;
+          vehicle.style.top = `${current.y}px`;
+          vehicle.style.transform = `translate(-50%, -50%) rotate(${current.rot}deg)`;
+          directions.textContent = current.instruction;
+
+          const charger = vehicle.querySelector(".charging-animation");
+          charger.style.opacity =
+            (currentStep === 3 || currentStep === 4) && state.needsCharging
+              ? "1"
+              : "0";
+
+          currentStep = (currentStep + 1) % animationSequence.length;
+          state.animationTimeoutId = setTimeout(
+            animate,
+            current.duration + 100
+          );
+        }
+        animate();
+      }
+
+      function startExitNavigationAnimation(vehicle, slotId) {
+        if (state.animationTimeoutId) clearTimeout(state.animationTimeoutId);
+
+        const slotElement = document.getElementById(`exit-slot-${slotId}`);
+        const drivingLane = document.getElementById("exitDrivingLane");
+        const complex = document.getElementById("exitParkingComplex");
+        const pathContainer = complex.querySelector(".navigation-path");
+        const directions = document.getElementById("exitNavDirections");
+
+        if (!slotElement || !drivingLane || !complex || !pathContainer) return;
+
+        const laneCenterY =
+          drivingLane.offsetTop + drivingLane.offsetHeight / 2;
+        const exitX = complex.offsetWidth + 50;
+
+        const slotParent = slotElement.offsetParent;
+        const startX =
+          slotElement.offsetLeft +
+          slotParent.offsetLeft +
+          slotElement.offsetWidth / 2;
+        const startY =
+          slotElement.offsetTop +
+          slotParent.offsetTop +
+          slotElement.offsetHeight / 2;
+        const isTopRow = slotId <= config.topRowSlots;
+
+        pathContainer.innerHTML = "";
+        const path1 = document.createElement("div");
+        path1.className = "path-segment";
+        const vPathHeight = Math.abs(startY - laneCenterY);
+        path1.style.cssText = `left:${startX - 2}px; top:${
+          isTopRow ? startY : laneCenterY - 2
+        }px; width:4px; height:${vPathHeight}px;`;
+
+        const path2 = document.createElement("div");
+        path2.className = "path-segment";
+        path2.style.cssText = `left:${startX}px; top:${
+          laneCenterY - 2
+        }px; width:${exitX - startX - 50}px; height:4px;`;
+        pathContainer.appendChild(path1);
+        pathContainer.appendChild(path2);
+
+        const animationSequence = [
+          {
+            x: startX,
+            y: startY,
+            rot: isTopRow ? -90 : 90,
+            duration: 100,
+            instruction: `Prepare to exit from P${slotId}.`,
+          },
+          {
+            x: startX,
+            y: laneCenterY,
+            rot: isTopRow ? -90 : 90,
+            duration: 1500,
+            instruction: "Reversing into main lane...",
+          },
+          {
+            x: startX,
+            y: laneCenterY,
+            rot: 0,
+            duration: 500,
+            instruction: "Aligning with exit lane...",
+          },
+          {
+            x: exitX,
+            y: laneCenterY,
+            rot: 0,
+            duration: 2500,
+            instruction: "Driving towards exit gate. Thank you!",
+          },
+        ];
+
+        let currentStep = 0;
+        function animate() {
+          if (currentStep >= animationSequence.length) return;
+          const step = animationSequence[currentStep];
+          vehicle.style.transition = `all ${step.duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+          vehicle.style.left = `${step.x}px`;
+          vehicle.style.top = `${step.y}px`;
+          vehicle.style.transform = `translate(-50%, -50%) rotate(${step.rot}deg)`;
+          directions.textContent = step.instruction;
+          currentStep++;
+          state.animationTimeoutId = setTimeout(animate, step.duration + 100);
+        }
+        vehicle.style.transition = "none";
+        vehicle.style.left = `${startX}px`;
+        vehicle.style.top = `${startY}px`;
+        vehicle.style.transform = `translate(-50%, -50%) rotate(${
+          isTopRow ? -90 : 90
+        }deg)`;
+
+        setTimeout(animate, 200);
+      }
+
+      function requestAssistance(navType) {
+        const locationElementId =
+          navType === "entry" ? "navDirections" : "exitNavDirections";
+        const locationElement = document.getElementById(locationElementId);
+        const locationInstruction = locationElement
+          ? locationElement.textContent
+          : "Unknown Location";
+
+        const requests =
+          JSON.parse(localStorage.getItem("assistanceRequests")) || [];
+        const newRequest = {
+          id: Date.now(),
+          plate: state.currentPlate,
+          slot: state.assignedSlot,
+          time: new Date().toLocaleTimeString(),
+          location: locationInstruction,
+        };
+        requests.push(newRequest);
+        localStorage.setItem("assistanceRequests", JSON.stringify(requests));
+        showStatus("🆘 Assistance Requested! Staff has been notified.", "info");
+      }
+
+      function arrivedAtSlot() {
+        if (state.animationTimeoutId) {
+          clearTimeout(state.animationTimeoutId);
+          state.animationTimeoutId = null;
+        }
+        state.isParked = true;
+        showStatus("🎉 Welcome! Vehicle successfully parked.", "success");
+        calculateBill();
+        showPage("billPage");
+      }
+
+      // =================================================================
+      // MULTI-METHOD PAYMENT SYSTEM
+      // =================================================================
+      function selectPaymentMethod(method) {
+        state.selectedPaymentMethod = method;
+        document
+          .querySelectorAll(".payment-method")
+          .forEach((el) => el.classList.remove("selected"));
+        document
+          .querySelector(`[data-method="${method}"]`)
+          .classList.add("selected");
+
+        document.getElementById("qrPaymentSection").style.display =
+          method === "qr" ? "block" : "none";
+        document.getElementById("cashPaymentSection").style.display =
+          method === "cash" ? "block" : "none";
+        document.getElementById("fastagPaymentSection").style.display =
+          method === "fastag" ? "block" : "none";
+
+        const amount = parseFloat(
+          document.getElementById("totalAmount").textContent
+        );
+        document.getElementById("qrAmount").textContent = amount.toFixed(2);
+        document.getElementById("cashVehicleNumber").textContent =
+          state.currentPlate;
+        document.getElementById("cashAmount").textContent = amount.toFixed(2);
+        document.getElementById("fastagVehicleNumber").textContent =
+          state.currentPlate;
+        document.getElementById("fastagAmount").textContent = amount.toFixed(2);
+
+        showStatus(`💳 ${getPaymentMethodName(method)} selected`, "info");
+      }
+
+      function getPaymentMethodName(method) {
+        return (
+          {
+            qr: "QR Code Payment",
+            cash: "Cash at Counter",
+            fastag: "Fastag at Counter",
+          }[method] || method.toUpperCase()
+        );
+      }
+
+      function confirmQRPayment() {
+        if (state.paymentConfirmed) return;
+        const btn = document.getElementById("confirmQRPayment");
+        const confirmationDiv = document.getElementById("qrConfirmation");
+        btn.disabled = true;
+        btn.innerHTML =
+          '<div class="loading-spinner"></div> Verifying Payment...';
+
+        setTimeout(() => {
+          document.getElementById("transactionId").textContent =
+            "QR" + Date.now();
+          document.getElementById("paidAmount").textContent =
+            document.getElementById("totalAmount").textContent;
+          confirmationDiv.style.display = "block";
+          showStatus("✅ QR Code payment verified successfully!", "success");
+          startExitTimer("qr");
+        }, 2000);
+      }
+
+      function confirmCashPayment() {
+        if (state.paymentConfirmed) return;
+        const btn = document.getElementById("confirmCashPayment");
+        const confirmationDiv = document.getElementById("cashConfirmation");
+        btn.disabled = true;
+        btn.innerHTML = '<div class="loading-spinner"></div> Processing...';
+
+        setTimeout(() => {
+          confirmationDiv.style.display = "block";
+          showStatus("✅ Cash payment recorded successfully!", "success");
+          startExitTimer("cash");
+        }, 1500);
+      }
+
+      function confirmFastagPayment() {
+        if (state.paymentConfirmed) return;
+        const btn = document.getElementById("confirmFastagPayment");
+        const confirmationDiv = document.getElementById("fastagConfirmation");
+        btn.disabled = true;
+        btn.innerHTML =
+          '<div class="loading-spinner"></div> Processing Fastag...';
+
+        setTimeout(() => {
+          document.getElementById("fastagTransactionId").textContent =
+            "FT" + Date.now();
+          document.getElementById("fastagPaidAmount").textContent =
+            document.getElementById("totalAmount").textContent;
+          confirmationDiv.style.display = "block";
+          showStatus("✅ Fastag payment processed successfully!", "success");
+          startExitTimer("fastag");
+        }, 2000);
+      }
+
+      function startExitTimer(paymentMethod) {
+        state.paymentConfirmed = true;
+        let seconds = 5;
+        const timerElement =
+          document.getElementById(paymentMethod + "ExitTimer") ||
+          document.getElementById("exitTimer");
+
+        state.exitTimer = setInterval(() => {
+          timerElement.textContent = seconds;
+          seconds--;
+          if (seconds < 0) {
+            clearInterval(state.exitTimer);
+            proceedToExitNavigation();
+          }
+        }, 1000);
+      }
+
+      function calculateBill() {
+        const exitTime = new Date();
+        const durationMs = state.entryTime
+          ? exitTime - state.entryTime
+          : 3600000;
+        let durationHours = Math.max(
+          1,
+          Math.ceil(durationMs / (1000 * 60 * 60))
+        );
+
+        const baseRate = state.needsCharging
+          ? config.evChargingRate
+          : config.hourlyRate;
+        const totalAmount = durationHours * baseRate;
+
+        state.totalAmount = totalAmount;
+        state.exitTime = exitTime;
+
+        document.getElementById("billVehicle").textContent = state.currentPlate;
+        document.getElementById("billSlot").textContent = `P${
+          state.assignedSlot
+        }${state.needsCharging ? " ⚡" : ""}`;
+        document.getElementById(
+          "parkingDuration"
+        ).textContent = `${durationHours} hour(s)`;
+        document.getElementById("hourlyRate").textContent = baseRate;
+
+        document.getElementById("totalAmount").textContent =
+          totalAmount.toFixed(2);
+
+        document.getElementById("qrAmount").textContent =
+          totalAmount.toFixed(2);
+        document.getElementById("cashAmount").textContent =
+          totalAmount.toFixed(2);
+        document.getElementById("fastagAmount").textContent =
+          totalAmount.toFixed(2);
+      }
+
+      function getFormattedDuration(includeSeconds = false) {
+        if (!state.entryTime) return "0m";
+        const now = state.exitTime || new Date();
+        const durationMs = now - state.entryTime;
+
+        let seconds = Math.floor(durationMs / 1000);
+        let minutes = Math.floor(seconds / 60);
+        let hours = Math.floor(minutes / 60);
+
+        seconds %= 60;
+        minutes %= 60;
+
+        let result = "";
+        if (hours > 0) result += `${hours}h `;
+        if (minutes > 0 || hours > 0) result += `${minutes}m `;
+        if (includeSeconds || (hours === 0 && minutes === 0))
+          result += `${seconds}s`;
+        return result.trim() || "0s";
+      }
+
+      function completePayment() {
+        const session = {
+          id: Date.now(),
+          plateNumber: state.currentPlate,
+          vehicleType: state.isEV ? "EV" : "Regular",
+          slotNumber: state.assignedSlot,
+          entryTime: state.entryTime,
+          exitTime: new Date(),
+          duration: getFormattedDuration(),
+          amount: parseFloat(
+            document.getElementById("totalAmount").textContent
+          ),
+          paymentMethod: state.selectedPaymentMethod,
+          needsCharging: state.needsCharging,
+        };
+        state.parkingSessions.push(session);
+        localStorage.setItem(
+          "parkingSessions",
+          JSON.stringify(state.parkingSessions)
+        );
+
+        if (state.assignedSlot) {
+          state.parkingSlots[state.assignedSlot - 1].isOccupied = false;
+        }
+
+        alert(
+          `🎉 Payment Complete!\n\n🚗 Vehicle: ${
+            state.currentPlate
+          }\n🅿️ Slot: P${
+            state.assignedSlot
+          }\n⏱️ Duration: ${getFormattedDuration()}\n💰 Amount: ₹${parseFloat(
+            document.getElementById("totalAmount").textContent
+          ).toFixed(2)}\n\n✅ Thank you for using Smart Parking Pro!`
+        );
+
+        const originalState = {
+          currentPlate: null,
+          isEV: false,
+          needsCharging: false,
+          assignedSlot: null,
+          entryTime: null,
+          exitTime: null,
+          isParked: false,
+          paymentConfirmed: false,
+          totalAmount: 0,
+        };
+        Object.assign(state, originalState);
+
+        resetScannerUI();
+        updateParkingGrid();
+
+        document
+          .querySelectorAll(".payment-confirmation")
+          .forEach((el) => (el.style.display = "none"));
+        document.querySelectorAll("#billPage .btn").forEach((btn) => {
+          btn.disabled = false;
+        });
+
+        showStatus(
+          "🎉 Session completed! System is ready for the next vehicle.",
+          "success"
+        );
+        showPage("scanPage");
+      }
+    </script>
+  </body>
+</html>

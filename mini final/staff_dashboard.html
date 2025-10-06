@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Dashboard - SMART PARK PRO</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- jsPDF Libraries for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <style>
+      :root {
+        --primary: #667eea;
+        --primary-dark: #764ba2;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --info: #3b82f6;
+        --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --bg-glass: rgba(255, 255, 255, 0.1);
+        --bg-glass-dark: rgba(0, 0, 0, 0.1);
+        --text-primary: #1f2937;
+        --text-light: #6b7280;
+        --border-radius: 20px;
+        --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg-primary);
+        min-height: 100vh;
+        color: var(--text-primary);
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        min-height: 100vh;
+      }
+      .page {
+        display: none;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+        position: relative;
+      }
+
+      .header h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        background: linear-gradient(135deg, #fff, #e2e8f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        font-weight: 300;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: var(--border-radius);
+        padding: 40px;
+        box-shadow: var(--shadow);
+        margin-bottom: 30px;
+      }
+      .btn {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        margin: 8px;
+      }
+      .btn-success {
+        background: linear-gradient(135deg, var(--success), #059669);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--info), #2563eb);
+      }
+
+      .reports-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .report-card {
+        background: var(--bg-glass);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 25px;
+        text-align: center;
+        color: white;
+      }
+
+      .report-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+      }
+
+      .report-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+
+      .report-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+
+      .history-table {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        overflow-x: auto;
+        box-shadow: var(--shadow);
+        margin: 20px 0;
+      }
+
+      .history-table table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+      }
+
+      .history-table th {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+      }
+
+      .history-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .history-table tr:hover {
+        background-color: #f8fafc;
+      }
+
+      .history-table .ev-badge {
+        background: var(--success);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+
+      .history-table .regular-badge {
+        background: var(--info);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+
+      #assistance-container {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+      }
+      .assistance-card {
+        background: linear-gradient(135deg, var(--error), #b91c1c);
+        color: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeIn 0.5s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .assistance-card .details {
+        font-size: 1.1rem;
+        text-align: left;
+      }
+      .assistance-card .details strong {
+        font-size: 1.3rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div
+        id="reportsPage"
+        class="page active"
+        style="opacity: 0; transition: opacity 0.5s"
+      >
+        <div class="header">
+          <h1>📊 Staff Dashboard</h1>
+          <p>Live alerts and daily reports</p>
+        </div>
+
+        <div class="card">
+          <!-- NEW: Assistance Request Panel -->
+          <div id="assistance-container">
+            <h2
+              style="
+                text-align: center;
+                color: var(--error);
+                margin-bottom: 20px;
+              "
+            >
+              Live Assistance Requests
+            </h2>
+            <div id="assistanceRequestsList">
+              <p style="text-align: center; color: var(--text-light)">
+                No active requests.
+              </p>
+            </div>
+          </div>
+
+          <div class="reports-grid">
+            <div class="report-card" style="background: #3b82f6">
+              <div class="report-icon">🅿️</div>
+              <div class="report-value" id="totalSessions">0</div>
+              <div class="report-label">Today's Sessions</div>
+            </div>
+            <div class="report-card" style="background: #10b981">
+              <div class="report-icon">🔋</div>
+              <div class="report-value" id="evSessions">0</div>
+              <div class="report-label">EV Vehicles</div>
+            </div>
+            <div class="report-card" style="background: #f59e0b">
+              <div class="report-icon">💰</div>
+              <div class="report-value" id="dailyRevenue">₹0</div>
+              <div class="report-label">Today's Revenue</div>
+            </div>
+            <div class="report-card" style="background: #667eea">
+              <div class="report-icon">⏱️</div>
+              <div class="report-value" id="totalDuration">0m</div>
+              <div class="report-label">Total Duration</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 30px; text-align: center">
+            <button class="btn btn-primary" onclick="exportDataAsPDF()">
+              📄 Export as PDF
+            </button>
+            <button
+              class="btn btn-primary"
+              onclick="exportDataAsCSV()"
+              style="background: #059669"
+            >
+              💾 Export as CSV
+            </button>
+          </div>
+
+          <div id="reportDetails" style="margin-top: 30px">
+            <h3 style="color: var(--text-primary); margin-bottom: 20px">
+              Session History
+            </h3>
+            <div class="history-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Slot</th>
+                    <th>Entry Time</th>
+                    <th>Exit Time</th>
+                    <th>Duration</th>
+                    <th>Amount</th>
+                    <th>Payment Mode</th>
+                  </tr>
+                </thead>
+                <tbody id="sessionList"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const STAFF_PASSWORD = "admin123";
+      let state = {
+        parkingSessions: [],
+        displayedAssistanceRequests: [],
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        accessReports();
+      });
+
+      function accessReports() {
+        const password = prompt(
+          "Please enter the staff password to access reports:"
+        );
+        if (password === STAFF_PASSWORD) {
+          document.getElementById("reportsPage").style.opacity = 1;
+          generateDailyReport();
+          checkAssistanceRequests();
+          window.addEventListener("storage", handleStorageChange);
+        } else if (password !== null) {
+          alert("Incorrect Password. Access Denied.");
+          document.body.innerHTML = `<div style="text-align:center; padding-top: 50px; color: white; font-size: 1.5rem;">Access Denied</div>`;
+        } else {
+          document.body.innerHTML = `<div style="text-align:center; padding-top: 50px; color: white; font-size: 1.5rem;">Access Canceled</div>`;
+        }
+      }
+
+      function handleStorageChange(event) {
+        console.log("Storage changed:", event.key);
+        if (event.key === "assistanceRequests") {
+          checkAssistanceRequests(true);
+        }
+        if (event.key === "parkingSessions") {
+          generateDailyReport();
+        }
+      }
+
+      function playAlertSound() {
+        try {
+          const audioCtx = new (window.AudioContext ||
+            window.webkitAudioContext)();
+          const oscillator = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(900, audioCtx.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(
+            600,
+            audioCtx.currentTime + 0.3
+          );
+          gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.00001,
+            audioCtx.currentTime + 0.3
+          );
+          oscillator.start();
+          oscillator.stop(audioCtx.currentTime + 0.3);
+        } catch (e) {
+          console.error("Could not play alert sound", e);
+        }
+      }
+
+      function checkAssistanceRequests(isNewAlert = false) {
+        const requests =
+          JSON.parse(localStorage.getItem("assistanceRequests")) || [];
+        const requestListDiv = document.getElementById(
+          "assistanceRequestsList"
+        );
+        if (!requestListDiv) return;
+
+        const newRequestIds = requests.map((r) => r.id);
+        const displayedRequestIds = state.displayedAssistanceRequests;
+
+        if (isNewAlert && requests.length > displayedRequestIds.length) {
+          playAlertSound();
+        }
+
+        if (requests.length > 0) {
+          requestListDiv.innerHTML = "";
+          requests.forEach(displayAssistanceRequest);
+        } else {
+          requestListDiv.innerHTML =
+            '<p style="text-align:center; color: var(--text-light);">No active requests.</p>';
+        }
+        state.displayedAssistanceRequests = newRequestIds;
+      }
+
+      function displayAssistanceRequest(request) {
+        const requestListDiv = document.getElementById(
+          "assistanceRequestsList"
+        );
+        const card = document.createElement("div");
+        card.className = "assistance-card";
+        card.dataset.id = request.id;
+        card.innerHTML = `
+                <div class="details">
+                    🆘 <strong>${request.plate}</strong> at <strong>P${request.slot}</strong><br>
+                    <small>Location: ${request.location}<br>Time: ${request.time}</small>
+                </div>
+                <button class="btn btn-success" onclick="resolveAssistanceRequest(${request.id})">Resolve</button>
+            `;
+        requestListDiv.appendChild(card);
+      }
+
+      function resolveAssistanceRequest(requestId) {
+        let requests =
+          JSON.parse(localStorage.getItem("assistanceRequests")) || [];
+        requests = requests.filter((req) => req.id !== requestId);
+        localStorage.setItem("assistanceRequests", JSON.stringify(requests));
+        checkAssistanceRequests();
+      }
+
+      function generateDailyReport() {
+        state.parkingSessions =
+          JSON.parse(localStorage.getItem("parkingSessions")) || [];
+        const today = new Date();
+        const todaySessions = state.parkingSessions.filter((session) => {
+          if (!session.entryTime) return false;
+          const sessionDate = new Date(session.entryTime);
+          return sessionDate.toDateString() === today.toDateString();
+        });
+
+        const totalRevenue = todaySessions.reduce(
+          (sum, session) => sum + (session.amount || 0),
+          0
+        );
+        const evSessions = todaySessions.filter(
+          (session) => session.vehicleType === "EV"
+        ).length;
+
+        let totalDurationMinutes = 0;
+        todaySessions.forEach((session) => {
+          if (!session.entryTime || !session.exitTime) return;
+          const entry = new Date(session.entryTime);
+          const exit = new Date(session.exitTime);
+          totalDurationMinutes += (exit - entry) / (1000 * 60);
+        });
+
+        const hours = Math.floor(totalDurationMinutes / 60);
+        const minutes = Math.round(totalDurationMinutes % 60);
+        const formattedTotalDuration = `${hours}h ${minutes}m`;
+
+        document.getElementById("totalSessions").textContent =
+          todaySessions.length;
+        document.getElementById("evSessions").textContent = evSessions;
+        document.getElementById(
+          "dailyRevenue"
+        ).textContent = `₹${totalRevenue.toFixed(2)}`;
+        document.getElementById("totalDuration").textContent =
+          formattedTotalDuration;
+
+        const sessionList = document.getElementById("sessionList");
+        sessionList.innerHTML = "";
+
+        const sortedSessions = [...state.parkingSessions].reverse();
+        sortedSessions.forEach((session) => {
+          const row = document.createElement("tr");
+          const entryTime = session.entryTime
+            ? new Date(session.entryTime)
+            : null;
+          const exitTime = session.exitTime ? new Date(session.exitTime) : null;
+          row.innerHTML = `
+                  <td>${session.plateNumber || "N/A"}</td>
+                  <td><span class="${
+                    session.vehicleType === "EV" ? "ev-badge" : "regular-badge"
+                  }">${session.vehicleType || "N/A"}</span></td>
+                  <td>P${session.slotNumber || "N/A"}${
+            session.needsCharging ? " ⚡" : ""
+          }</td>
+                  <td>${entryTime ? entryTime.toLocaleTimeString() : "N/A"}</td>
+                  <td>${exitTime ? exitTime.toLocaleTimeString() : "N/A"}</td>
+                  <td>${session.duration || "N/A"}</td>
+                  <td>₹${
+                    session.amount ? session.amount.toFixed(2) : "N/A"
+                  }</td>
+                  <td>${
+                    session.paymentMethod
+                      ? session.paymentMethod.toUpperCase()
+                      : "N/A"
+                  }</td>
+              `;
+          sessionList.appendChild(row);
+        });
+      }
+
+      function exportDataAsCSV() {
+        let csvContent =
+          "Plate Number,Vehicle Type,Slot,Entry Time,Exit Time,Duration,Amount,Payment Method\n";
+        state.parkingSessions.forEach((session) => {
+          const entryTime = session.entryTime
+            ? new Date(session.entryTime).toLocaleString()
+            : "N/A";
+          const exitTime = session.exitTime
+            ? new Date(session.exitTime).toLocaleString()
+            : "N/A";
+          csvContent += `"${session.plateNumber || ""}","${
+            session.vehicleType || ""
+          }","P${session.slotNumber || ""}","${entryTime}","${exitTime}","${
+            session.duration || ""
+          }","${session.amount || 0}","${session.paymentMethod || ""}"\n`;
+        });
+
+        const blob = new Blob([csvContent], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.setAttribute("hidden", "");
+        a.setAttribute("href", url);
+        const date = new Date().toISOString().split("T")[0];
+        a.setAttribute("download", `smart_park_report_${date}.csv`);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function exportDataAsPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.text("Smart Park Pro - Daily Session Report", 14, 16);
+
+        const tableData = state.parkingSessions.map((session) => [
+          session.plateNumber || "N/A",
+          session.vehicleType || "N/A",
+          `P${session.slotNumber || "N/A"}`,
+          session.entryTime
+            ? new Date(session.entryTime).toLocaleTimeString()
+            : "N/A",
+          session.exitTime
+            ? new Date(session.exitTime).toLocaleTimeString()
+            : "N/A",
+          session.duration || "N/A",
+          session.amount ? `Rs. ${session.amount.toFixed(2)}` : "N/A",
+          session.paymentMethod ? session.paymentMethod.toUpperCase() : "N/A",
+        ]);
+
+        doc.autoTable({
+          head: [
+            [
+              "Vehicle",
+              "Type",
+              "Slot",
+              "Entry",
+              "Exit",
+              "Duration",
+              "Amount",
+              "Payment Mode",
+            ],
+          ],
+          body: tableData,
+          startY: 20,
+          theme: "striped",
+          headStyles: { fillColor: [102, 126, 234] },
+        });
+
+        const date = new Date().toISOString().split("T")[0];
+        doc.save(`smart_park_report_${date}.pdf`);
+      }
+    </script>
+  </body>
+</html>
